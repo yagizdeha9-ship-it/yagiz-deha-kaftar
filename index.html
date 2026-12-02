@@ -1569,6 +1569,86 @@ updateContinue();
 
   </div>
 </section>
+
+<style>
+#ydk-player {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:#101010;
+  color:white;
+  overflow-y:auto;
+  font-family:Arial,sans-serif;
+}
+#ydk-player .top {
+  padding:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+#ydk-player button {
+  background:#e50914;
+  color:white;
+  border:0;
+  border-radius:6px;
+  padding:12px 20px;
+  cursor:pointer;
+  font-size:16px;
+}
+#ydk-player .content {
+  padding:30px;
+  max-width:850px;
+  margin:auto;
+}
+#ydk-player h1 {font-size:32px;}
+#ydk-player p {color:#ccc;line-height:1.7;}
+#ydk-player video {
+  width:100%;
+  border-radius:12px;
+  margin-top:20px;
+}
+</style>
+
+<div id="ydk-player">
+  <div class="top">
+    <strong>YDK FILM</strong>
+    <button onclick="ydkClose()">✕ Kapat</button>
+  </div>
+  <div class="content">
+    <h1 id="ydk-title">Film</h1>
+    <p id="ydk-description">Film açıklaması</p>
+    <div id="ydk-video-area"></div>
+  </div>
+</div>
+
+<script>
+function ydkOpen(title, description, videoUrl) {
+  document.getElementById("ydk-title").textContent = title;
+  document.getElementById("ydk-description").textContent = description;
+
+  const area = document.getElementById("ydk-video-area");
+  area.innerHTML = "";
+
+  if (videoUrl) {
+    const video = document.createElement("video");
+    video.controls = true;
+    video.src = videoUrl;
+    area.appendChild(video);
+  } else {
+    area.textContent = "Bu film için henüz video kaynağı eklenmedi.";
+  }
+
+  document.getElementById("ydk-player").style.display = "block";
+  document.body.style.overflow = "hidden";
+}
+
+function ydkClose() {
+  document.getElementById("ydk-player").style.display = "none";
+  document.getElementById("ydk-video-area").innerHTML = "";
+  document.body.style.overflow = "";
+}
+</script>
 <!-- 🎬 YDK SİNEMA HABERLERİ SONU -->
 </body>
 <section id="kore-filmleri">
