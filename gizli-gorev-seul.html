@@ -3,220 +3,372 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>YDK ORIGINALS - Gizli Görev: Seul</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YDK ORIGINALS | Gizli Görev: Seul</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080b16;color:white;font-family:Arial,sans-serif}
-header{padding:17px 5%;background:#101522;display:flex;justify-content:space-between}
-.logo{color:#e50914;font-weight:bold;font-size:23px}
-main{max-width:1100px;margin:auto;padding:22px}
-h1{font-size:clamp(28px,5vw,48px);margin-bottom:5px}
-.info{color:#b8c0d0;margin-bottom:20px}
-#screen{position:relative;background:#111827;border:1px solid #35415b;border-radius:13px;overflow:hidden}
-canvas{width:100%;display:block;aspect-ratio:16/9}
-#chapter{font-size:23px;font-weight:bold;margin-top:20px}
-#dialogue{background:#151d2c;padding:20px;border-radius:12px;margin-top:12px;min-height:110px}
-#korean{font-size:19px;color:#9fc9ff;margin-bottom:10px}
-#turkish{font-size:17px;line-height:1.5}
-.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
-button{border:0;border-radius:8px;padding:13px 19px;background:#e50914;color:white;font-weight:bold;cursor:pointer}
-button.secondary{background:#27344b}
-#progress{height:7px;background:#27344b;border-radius:10px;margin-top:20px;overflow:hidden}
-#bar{height:100%;width:0;background:#e50914}
-#clock{margin-top:12px;color:#c5ccda}
-#status{color:#9ba8bc;margin-top:10px}
-footer{text-align:center;color:#68748b;padding:30px}
+body{margin:0;background:#050812;color:white;font-family:Arial,sans-serif}
+header{padding:18px 5%;display:flex;justify-content:space-between;align-items:center;background:#080d19;border-bottom:1px solid #253047}
+.logo{font-size:22px;font-weight:bold;color:#e50914;letter-spacing:2px}
+.tag{font-size:11px;color:#9ba9c0}
+main{max-width:1100px;margin:auto;padding:20px}
+.screen{height:390px;position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(#101c37,#263a55 55%,#080d18);border:1px solid #34425b}
+#sceneCanvas{width:100%;height:100%;display:block}
+.vignette{position:absolute;inset:0;box-shadow:inset 0 0 100px #000;pointer-events:none}
+.sceneInfo{position:absolute;left:25px;bottom:25px;max-width:75%;text-shadow:0 2px 8px black}
+.sceneInfo small{color:#ff4545;letter-spacing:3px}
+.sceneInfo h1{font-size:30px;margin:8px 0}
+.sceneInfo p{color:#d5deec;line-height:1.5}
+.subtitle{min-height:100px;background:#101827;border:1px solid #28354a;border-radius:10px;margin-top:15px;padding:18px;text-align:center}
+.korean{font-size:20px;color:#fff;margin-bottom:12px}
+.turkish{font-size:17px;color:#f4d77b}
+.speaker{font-size:11px;color:#91a5c5;letter-spacing:2px;margin-bottom:8px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+button{border:0;border-radius:7px;padding:13px 20px;font-size:14px;font-weight:bold;cursor:pointer}
+.primary{background:#e50914;color:white}
+.secondary{background:#26364f;color:white}
+button:hover{filter:brightness(1.2)}
+.progressArea{margin:15px 0}
+.progressTop{display:flex;justify-content:space-between;color:#aab6ca;font-size:13px;margin-bottom:8px}
+progress{width:100%;height:8px;accent-color:#e50914}
+.info{background:#101827;padding:15px;border-radius:10px;color:#bdc9da;line-height:1.6;font-size:14px}
+.cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:15px 0}
+.person{background:#101827;padding:13px;border-radius:8px;border:1px solid #26354c}
+.person b{display:block;margin-bottom:5px}
+.person span{font-size:12px;color:#9eacc2}
+footer{text-align:center;color:#61718a;padding:25px;font-size:12px}
+@media(max-width:600px){.screen{height:330px}.sceneInfo h1{font-size:23px}.korean{font-size:17px}.turkish{font-size:15px}}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">YDK ORIGINALS</div>
-<div>🇰🇷 SEUL DOSYASI</div>
+ <div class="logo">YDK ORIGINALS</div>
+ <div class="tag">ORİJİNAL KORE MACERA FİLMİ</div>
 </header>
-
 <main>
-<h1>GİZLİ GÖREV: SEUL</h1>
-<div class="info">Kore ajan-macera filmi • Animasyon • Türkçe altyazı • 30 dakika hedef süre</div>
+ <div class="screen">
+  <canvas id="sceneCanvas"></canvas>
+  <div class="vignette"></div>
+  <div class="sceneInfo">
+   <small>YDK ORIGINALS PRESENTS</small>
+   <h1 id="sceneTitle">GİZLİ GÖREV: SEUL</h1>
+   <p id="sceneDescription">Bir mesaj bütün şehrin kaderini değiştirebilir.</p>
+  </div>
+ </div>
 
-<div id="screen">
-<canvas id="film" width="960" height="540"></canvas>
-</div>
+ <div class="subtitle">
+  <div class="speaker" id="speaker">YDK FILM</div>
+  <div class="korean" id="korean">영화가 곧 시작됩니다.</div>
+  <div class="turkish" id="turkish">Film birazdan başlayacak.</div>
+ </div>
 
-<div id="chapter">Film başlamaya hazır</div>
+ <div class="controls">
+  <button class="primary" id="startBtn" onclick="startFilm()">▶ FİLMİ BAŞLAT</button>
+  <button class="secondary" onclick="togglePause()">Ⅱ DURAKLAT / DEVAM</button>
+  <button class="secondary" onclick="nextScene()">SONRAKİ SAHNE ⏭</button>
+ </div>
 
-<div id="dialogue">
-<div id="korean">임무가 시작된다.</div>
-<div id="turkish">Seul'de gizli bir görev başlıyor. Hazır olduğunda filmi başlat.</div>
-</div>
+ <div class="progressArea">
+  <div class="progressTop">
+   <span id="sceneCount">Sahne 1 / 12</span>
+   <span id="clock">00:00 / 30:00</span>
+  </div>
+  <progress id="progress" value="0" max="1800"></progress>
+ </div>
 
-<div class="controls">
-<button onclick="startFilm()">▶ Filmi Başlat</button>
-<button class="secondary" onclick="pauseFilm()">Ⅱ Duraklat</button>
-<button class="secondary" onclick="resumeFilm()">Devam Et</button>
-<button class="secondary" onclick="nextScene()">Sonraki Sahne ⏭</button>
-</div>
+ <h3>OYUNCULAR</h3>
+ <div class="cast">
+  <div class="person"><b>민준 · Min-jun</b><span>Erkek ajan · Ciddi ve kararlı</span></div>
+  <div class="person"><b>서현 · Seo-hyun</b><span>Kadın ajan · Cesur ve zeki</span></div>
+  <div class="person"><b>하나 · Hana</b><span>Araştırmacı · Sakin ve dikkatli</span></div>
+  <div class="person"><b>지훈 · Ji-hoon</b><span>Ekip lideri · Olgun ve güvenilir</span></div>
+  <div class="person"><b>그림자 · Gölge</b><span>Gizemli kişi · Derin ve yavaş</span></div>
+ </div>
 
-<div id="progress"><div id="bar"></div></div>
-<div id="clock">00:00 / 30:00</div>
-<div id="status">Film hazır.</div>
+ <div class="info">
+  <b>Film hakkında:</b> Seul'de gizemli bir veri kaybolur. Beş kişi, şehrin farklı noktalarındaki ipuçlarını birleştirerek büyük bir sırrı çözmeye çalışır. Bu film özgün bir animasyonlu hikâye taslağıdır. Seslendirme tarayıcının Korece ses desteğini kullanır.
+ </div>
 </main>
-
-<footer>YDK ORIGINALS © 2026 — Özgün film projesi</footer>
+<footer>YDK ORIGINALS · YAĞIZ DEHA KAFTAR · 2026</footer>
 
 <script>
-const scenes=[
-["GİZEMLİ MESAJ","어두운 밤이 시작됐다.","Seul'de yağmurlu bir gece. Genç ajan Min-jun, gizli bir mesaj alır.","Seul sokakları"],
-["GÖREV","새로운 임무를 받았다.","Merkezden gelen mesajda kayıp bir dosyanın bulunması istenir.","Gizli merkez"],
-["ESKİ İSTASYON","기차역에서 만나자.","Min-jun eski tren istasyonuna gider. Bir yabancı onu beklemektedir.","Tren istasyonu"],
-["GİZLİ ANAHTAR","이 열쇠가 중요해.","Yabancı, dosyaya ulaşmasını sağlayacak bir anahtar bırakır.","Dar sokak"],
-["TAKİP","누군가 우리를 보고 있어.","Ajan, kendisini izleyen gizemli bir kişiyi fark eder.","Seul caddeleri"],
-["KAYIP DOSYA","파일을 찾아야 해.","Dosyanın eski bir araştırma binasında saklandığı anlaşılır.","Araştırma binası"],
-["ŞİFRELİ KAPI","암호를 입력해.","Min-jun kapıdaki şifreyi çözmek için eski notları inceler.","Gizli laboratuvar"],
-["BEKLENMEYEN İPUCU","이건 함정일지도 몰라.","Bilgisayarda beklenmedik bir kayıt ortaya çıkar.","Kontrol odası"],
-["YENİ ORTAK","혼자서는 안 돼.","Hana isimli bir araştırmacı ona yardım etmeyi teklif eder.","Şehir merkezi"],
-["GECE YOLCULUĞU","시간이 얼마 남지 않았어.","İkili, dosyanın diğer parçasına ulaşmak için yola çıkar.","Gece treni"],
-["ESKİ FOTOĞRAF","사진 속 장소를 알아.","Bir fotoğraf, bütün gizemin eski bir binayla bağlantılı olduğunu gösterir.","Arşiv"],
-["SON İPUCU","이제 거의 다 왔어.","İpuçları bir araya gelir. Gerçek ortaya çıkmak üzeredir.","Çatı katı"],
-["GİZLİ ARŞİV","여기에 모든 기록이 있어.","Ajanlar arşivde kayıp dosyanın izini bulur.","Gizli arşiv"],
-["BÜYÜK SIR","진실을 알아냈어.","Dosyada Seul'ü ilgilendiren önemli bir araştırmanın kayıtları vardır.","Kontrol merkezi"],
-["SON YOLCULUK","마지막 장소로 가자.","Min-jun ve Hana son buluşma yerine doğru ilerler.","Seul köprüsü"],
-["GERÇEK","모든 것이 연결되어 있었어.","Gizemli mesajların kaynağı ortaya çıkar.","Şehir manzarası"],
-["GÖREV TAMAMLANDI","임무 완료.","Dosya güvenli yere teslim edilir. Görev başarıyla tamamlanmıştır.","Gün doğumu"],
-["YENİ MESAJ","새로운 임무가 도착했다.","Min-jun telefonuna bakar. Yeni bir görev mesajı gelmiştir.","Seul sabahı"]
+const scenes = [
+{
+ title:"GİZEMLİ MESAJ",
+ desc:"Yağmurlu bir Seul gecesinde Min-jun bilinmeyen bir mesaj alır.",
+ lines:[
+ ["MIN-JUN","우리는 지금 출발해야 해.","Şimdi yola çıkmalıyız."],
+ ["SEO-HYUN","잠깐만요. 이 메시지는 누가 보냈어요?","Bir dakika. Bu mesajı kim gönderdi?"],
+ ["MIN-JUN","아직 몰라. 하지만 시간이 없어.","Henüz bilmiyorum. Ama zamanımız yok."]
+]},
+{
+ title:"ESKİ İSTASYON",
+ desc:"İlk ipucu terk edilmiş bir metro istasyonunu gösterir.",
+ lines:[
+ ["SEO-HYUN","여기가 메시지에 나온 장소예요.","Mesajda bahsedilen yer burası."],
+ ["MIN-JUN","주변을 잘 살펴봐.","Çevreye dikkatlice bak."],
+ ["SEO-HYUN","여기 작은 표시가 있어요!","Burada küçük bir işaret var!"]
+]},
+{
+ title:"HANA'NIN KEŞFİ",
+ desc:"Araştırmacı Hana, mesajın içindeki gizli bilgiyi çözer.",
+ lines:[
+ ["HANA","이 숫자는 단순한 숫자가 아니에요.","Bu sayılar sıradan sayılar değil."],
+ ["MIN-JUN","무슨 뜻인지 알겠어?","Ne anlama geldiğini anladın mı?"],
+ ["HANA","서울의 오래된 기록 보관소를 가리켜요.","Seul'deki eski arşivi gösteriyor."]
+]},
+{
+ title:"GİZLİ ARŞİV",
+ desc:"Ekip eski arşivde yıllardır saklanan bir dosyaya ulaşır.",
+ lines:[
+ ["JI-HOON","그 파일을 찾았군.","Demek o dosyayı buldunuz."],
+ ["SEO-HYUN","팀장님, 이걸 알고 계셨어요?","Liderim, bunu biliyor muydunuz?"],
+ ["JI-HOON","오래전부터 찾고 있었지.","Uzun zamandır onu arıyordum."]
+]},
+{
+ title:"GÖLGE",
+ desc:"Bilinmeyen bir kişi ekiple iletişime geçer.",
+ lines:[
+ ["GÖLGE","그 파일을 열지 마라.","O dosyayı açmayın."],
+ ["MIN-JUN","당신은 누구야?","Sen kimsin?"],
+ ["GÖLGE","진실은 생각보다 가까이에 있다.","Gerçek sandığınızdan daha yakın."]
+]},
+{
+ title:"KIRIK ŞİFRE",
+ desc:"Hana dosyadaki şifreyi çözmek için yeni bir yöntem bulur.",
+ lines:[
+ ["HANA","암호를 거의 풀었어요.","Şifreyi neredeyse çözdüm."],
+ ["SEO-HYUN","조금만 더 하면 돼요!","Biraz daha uğraşırsak başaracağız!"],
+ ["HANA","이건 우리 팀에 관한 기록이에요.","Bu, ekibimiz hakkındaki bir kayıt."]
+]},
+{
+ title:"GEÇMİŞİN İZLERİ",
+ desc:"Ji-hoon geçmişte yaşanan olayları anlatmaya karar verir.",
+ lines:[
+ ["JI-HOON","이 이야기는 오래전에 시작됐어.","Bu hikâye uzun zaman önce başladı."],
+ ["MIN-JUN","왜 우리에게 말하지 않았어요?","Neden bize anlatmadınız?"],
+ ["JI-HOON","너희를 지키고 싶었기 때문이야.","Çünkü sizi korumak istedim."]
+]},
+{
+ title:"YENİ İPUCU",
+ desc:"Ekip, şehrin ışıkları arasında yeni bir koordinat bulur.",
+ lines:[
+ ["SEO-HYUN","새로운 위치를 찾았어요.","Yeni konumu buldum."],
+ ["MIN-JUN","모두 함께 움직이자.","Hep birlikte hareket edelim."],
+ ["HANA","이번에는 답을 찾을 수 있을 거예요.","Bu kez cevabı bulabileceğiz."]
+]},
+{
+ title:"SON KAYIT",
+ desc:"Arşivdeki son kayıt gizemin önemli bir parçasını açıklar.",
+ lines:[
+ ["HANA","마지막 기록이 있어요.","Son bir kayıt var."],
+ ["JI-HOON","천천히 읽어 봐.","Yavaşça oku."],
+ ["HANA","모든 것은 처음부터 연결되어 있었어요.","Her şey en başından beri bağlantılıymış."]
+]},
+{
+ title:"BÜYÜK KARAR",
+ desc:"Ekip, buldukları bilgiyi nasıl kullanacaklarına karar verir.",
+ lines:[
+ ["MIN-JUN","우리는 진실을 알려야 해.","Gerçeği açıklamalıyız."],
+ ["SEO-HYUN","모두가 알아야 할 이야기예요.","Herkesin bilmesi gereken bir hikâye."],
+ ["JI-HOON","그럼 함께 끝까지 가자.","O hâlde birlikte sonuna kadar gidelim."]
+]},
+{
+ title:"SON YÜZLEŞME",
+ desc:"Gizemli kişi yeniden ortaya çıkar ve gerçek kimliğini açıklar.",
+ lines:[
+ ["GÖLGE","이제 모든 것을 말하겠다.","Artık her şeyi anlatacağım."],
+ ["MIN-JUN","우리는 답을 기다리고 있었어.","Cevapları bekliyorduk."],
+ ["GÖLGE","내가 찾던 사람들은 바로 너희였다.","Aradığım kişiler sizdiniz."]
+]},
+{
+ title:"YENİ BİR BAŞLANGIÇ",
+ desc:"Seul'de gece sona ererken ekip yeni bir göreve hazırlanır.",
+ lines:[
+ ["SEO-HYUN","드디어 끝났네요.","Sonunda bitti."],
+ ["MIN-JUN","아니, 새로운 시작이야.","Hayır, bu yeni bir başlangıç."],
+ ["HANA","다음 임무는 어디인가요?","Sıradaki görev nerede?"]
+]}
 ];
 
-const duration=1800;
-const sceneLength=duration/scenes.length;
-let elapsed=0,playing=false,last=0;
+const profiles = {
+ "MIN-JUN":{name:"MIN-JUN",pitch:0.82,rate:0.90},
+ "SEO-HYUN":{name:"SEO-HYUN",pitch:1.18,rate:0.96},
+ "HANA":{name:"HANA",pitch:1.35,rate:0.90},
+ "JI-HOON":{name:"JI-HOON",pitch:0.72,rate:0.84},
+ "GÖLGE":{name:"GÖLGE",pitch:0.58,rate:0.78}
+};
+
+const sceneLength=150;
 let sceneIndex=0;
-const canvas=document.getElementById("film");
+let elapsed=0;
+let playing=false;
+let started=false;
+let spoken=new Set();
+let lastTime=0;
+let animationFrame=0;
+let rain=[];
+const canvas=document.getElementById("sceneCanvas");
 const ctx=canvas.getContext("2d");
 
-function updateText(){
-sceneIndex=Math.min(scenes.length-1,Math.floor(elapsed/sceneLength));
-let s=scenes[sceneIndex];
-document.getElementById("chapter").textContent="BÖLÜM "+(sceneIndex+1)+" — "+s[0];
-document.getElementById("korean").textContent=s[1];
-document.getElementById("turkish").textContent=s[2];
-document.getElementById("status").textContent="Sahne: "+s[3];
+function resize(){
+ const r=canvas.getBoundingClientRect();
+ canvas.width=r.width*devicePixelRatio;
+ canvas.height=r.height*devicePixelRatio;
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+window.addEventListener("resize",resize);
+resize();
+
+for(let i=0;i<100;i++){
+ rain.push({x:Math.random()*1200,y:Math.random()*500,s:3+Math.random()*8});
 }
 
 function draw(){
-let t=elapsed;
-let s=scenes[sceneIndex];
-let w=960,h=540;
-let grad=ctx.createLinearGradient(0,0,0,h);
-grad.addColorStop(0,"#101b37");
-grad.addColorStop(1,"#25213a");
-ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ ctx.clearRect(0,0,w,h);
+ const g=ctx.createLinearGradient(0,0,0,h);
+ g.addColorStop(0,"#101a35");
+ g.addColorStop(0.65,"#263e5b");
+ g.addColorStop(1,"#080d18");
+ ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
 
-// Şehir silüeti
-for(let i=0;i<18;i++){
-let x=i*58;
-let bh=100+(i*47%190);
-ctx.fillStyle=i%2?"#18243a":"#111c30";
-ctx.fillRect(x,350-bh,48,bh+190);
-for(let y=370-bh;y<520;y+=24){
-for(let xx=x+9;xx<x+43;xx+=17){
-ctx.fillStyle=((i+xx+y)%3<1)?"#f3c66d":"#36425c";
-ctx.fillRect(xx,y,6,9);
+ let seed=sceneIndex;
+ for(let i=0;i<25;i++){
+  let bw=25+(i%4)*12;
+  let bh=70+((i*37+seed*23)%150);
+  let x=(i*(w/22))%w;
+  ctx.fillStyle=i%3===0?"#14243a":"#101b2d";
+  ctx.fillRect(x,h-bh,bw,bh);
+  for(let yy=h-bh+12;yy<h-12;yy+=17){
+   for(let xx=x+7;xx<x+bw-5;xx+=13){
+    ctx.fillStyle=((xx+yy+seed)%4<2)?"#e9c77c":"#30445b";
+    ctx.fillRect(xx,yy,5,7);
+   }
+  }
+ }
+ ctx.fillStyle="#e9c77c";
+ ctx.beginPath();ctx.arc(w*.78,h*.22,22,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#111a2a";
+ ctx.fillRect(w*.48,h*.65,24,70);
+ ctx.beginPath();ctx.arc(w*.492,h*.61,12,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="rgba(150,190,220,.5)";
+ ctx.lineWidth=1;
+ for(let r of rain){
+  r.y+=5;
+  if(r.y>h){r.y=-10;r.x=Math.random()*w}
+  ctx.beginPath();ctx.moveTo(r.x,r.y);ctx.lineTo(r.x-3,r.y+10);ctx.stroke();
+ }
+ animationFrame=requestAnimationFrame(draw);
 }
-}
-}
+draw();
 
-// Ay
-ctx.fillStyle="#dce8ff";
-ctx.beginPath();ctx.arc(790,105,36,0,Math.PI*2);ctx.fill();
-
-// Neon tabela
-ctx.strokeStyle="#e34e80";ctx.lineWidth=3;
-ctx.strokeRect(660,200,140,45);
-ctx.fillStyle="#ffc2db";ctx.font="bold 17px Arial";
-ctx.fillText("SEOUL",695,229);
-
-// Yağmur
-ctx.strokeStyle="rgba(170,205,255,.36)";
-ctx.lineWidth=1;
-for(let i=0;i<110;i++){
-let x=(i*97+t*85)%960;
-let y=(i*61+t*180)%540;
-ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-9,y+19);ctx.stroke();
-}
-
-// Sokak
-ctx.fillStyle="#090e19";
-ctx.fillRect(0,440,960,100);
-
-// Ajan silüeti
-let ax=170+Math.sin(t/7)*18;
-ctx.fillStyle="#080d17";
-ctx.beginPath();ctx.arc(ax,330,27,0,Math.PI*2);ctx.fill();
-ctx.fillRect(ax-23,355,46,100);
-ctx.fillRect(ax-37,445,23,70);
-ctx.fillRect(ax+13,445,23,70);
-
-// Başlık
-ctx.fillStyle="rgba(0,0,0,.45)";
-ctx.fillRect(25,25,450,60);
-ctx.fillStyle="white";ctx.font="bold 26px Arial";
-ctx.fillText("YDK ORIGINALS",45,63);
-ctx.font="16px Arial";ctx.fillStyle="#b9cfff";
-ctx.fillText("GİZLİ GÖREV: SEUL",45,105);
-
-// Alt sahne adı
-ctx.fillStyle="white";ctx.font="bold 23px Arial";
-ctx.fillText(s[3],40,495);
-
-requestAnimationFrame(draw);
+function updateScene(){
+ const s=scenes[sceneIndex];
+ document.getElementById("sceneTitle").textContent=s.title;
+ document.getElementById("sceneDescription").textContent=s.desc;
+ document.getElementById("sceneCount").textContent=`Sahne ${sceneIndex+1} / ${scenes.length}`;
+ document.getElementById("speaker").textContent="YDK ORIGINALS";
+ document.getElementById("korean").textContent="장면이 시작됩니다.";
+ document.getElementById("turkish").textContent="Yeni sahne başlıyor.";
+ spoken.clear();
 }
 
-function formatTime(n){
-let m=Math.floor(n/60),s=Math.floor(n%60);
-return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
-}
-
-function tick(now){
-if(!playing)return;
-if(!last)last=now;
-let delta=(now-last)/1000;
-last=now;
-elapsed=Math.min(duration,elapsed+delta);
-sceneIndex=Math.min(scenes.length-1,Math.floor(elapsed/sceneLength));
-updateText();
-document.getElementById("bar").style.width=(elapsed/duration*100)+"%";
-document.getElementById("clock").textContent=formatTime(elapsed)+" / 30:00";
-if(elapsed>=duration){
-playing=false;
-document.getElementById("status").textContent="FİLM TAMAMLANDI — YDK ORIGINALS";
-return;
-}
-requestAnimationFrame(tick);
+function speakLine(line,index){
+ const [character,korean,turkish]=line;
+ const p=profiles[character];
+ document.getElementById("speaker").textContent=p.name;
+ document.getElementById("korean").textContent=korean;
+ document.getElementById("turkish").textContent=turkish;
+ if(!("speechSynthesis" in window))return;
+ const voices=speechSynthesis.getVoices();
+ const koreanVoice=voices.find(v=>v.lang.toLowerCase().startsWith("ko"));
+ if(!koreanVoice)return;
+ const utterance=new SpeechSynthesisUtterance(korean);
+ utterance.voice=koreanVoice;
+ utterance.lang="ko-KR";
+ utterance.pitch=p.pitch;
+ utterance.rate=p.rate;
+ speechSynthesis.speak(utterance);
 }
 
 function startFilm(){
-elapsed=0;last=0;playing=true;
-updateText();
-document.getElementById("status").textContent="Film oynatılıyor...";
-requestAnimationFrame(tick);
+ if(!started){
+  started=true;
+  playing=true;
+  elapsed=0;
+  sceneIndex=0;
+  updateScene();
+  document.getElementById("startBtn").textContent="▶ FİLM DEVAM EDİYOR";
+ }else{
+  playing=true;
+ }
+ lastTime=performance.now();
 }
-function pauseFilm(){
-playing=false;last=0;
-document.getElementById("status").textContent="Film duraklatıldı.";
+
+function togglePause(){
+ if(!started){startFilm();return}
+ playing=!playing;
+ if(!playing && "speechSynthesis" in window)speechSynthesis.pause();
+ if(playing && "speechSynthesis" in window)speechSynthesis.resume();
+ lastTime=performance.now();
 }
-function resumeFilm(){
-if(elapsed>=duration)return;
-if(!playing){playing=true;last=0;requestAnimationFrame(tick);}
-}
+
 function nextScene(){
-elapsed=Math.min(duration,Math.floor(elapsed/sceneLength+1)*sceneLength);
-sceneIndex=Math.min(scenes.length-1,Math.floor(elapsed/sceneLength));
-updateText();
-document.getElementById("bar").style.width=(elapsed/duration*100)+"%";
-document.getElementById("clock").textContent=formatTime(elapsed)+" / 30:00";
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+ sceneIndex=(sceneIndex+1)%scenes.length;
+ elapsed=0;
+ updateScene();
+ if(!started){started=true;playing=true}
 }
-updateText();
-draw();
+
+function tick(now){
+ if(playing && started){
+  const delta=Math.min((now-lastTime)/1000,0.5);
+  elapsed+=delta;
+  const total=sceneIndex*sceneLength+elapsed;
+  document.getElementById("progress").value=total;
+  document.getElementById("clock").textContent=
+   formatTime(total)+" / 30:00";
+
+  const lines=scenes[sceneIndex].lines;
+  const cueTimes=[0,35,80];
+  lines.forEach((line,i)=>{
+   if(elapsed>=cueTimes[i] && !spoken.has(i)){
+    spoken.add(i);
+    speakLine(line,i);
+   }
+  });
+
+  if(elapsed>=sceneLength){
+   if("speechSynthesis" in window)speechSynthesis.cancel();
+   if(sceneIndex<scenes.length-1){
+    sceneIndex++;
+    elapsed=0;
+    updateScene();
+   }else{
+    playing=false;
+    document.getElementById("sceneTitle").textContent="FİLM SONA ERDİ";
+    document.getElementById("sceneDescription").textContent="Gizli Görev: Seul — Son.";
+    document.getElementById("speaker").textContent="YDK ORIGINALS";
+    document.getElementById("korean").textContent="우리의 이야기는 계속된다.";
+    document.getElementById("turkish").textContent="Hikâyemiz devam ediyor.";
+    document.getElementById("progress").value=1800;
+    document.getElementById("clock").textContent="30:00 / 30:00";
+   }
+  }
+ }
+ lastTime=now;
+ requestAnimationFrame(tick);
+}
+function formatTime(sec){
+ sec=Math.floor(sec);
+ return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+}
+if("speechSynthesis" in window){
+ speechSynthesis.onvoiceschanged=()=>{};
+}
+requestAnimationFrame(tick);
 </script>
 </body>
 </html>
