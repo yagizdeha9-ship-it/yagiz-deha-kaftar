@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YDK ORIGINALS - Gizli Görev: Seul</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b16;color:white;font-family:Arial,sans-serif}
+header{padding:17px 5%;background:#101522;display:flex;justify-content:space-between}
+.logo{color:#e50914;font-weight:bold;font-size:23px}
+main{max-width:1100px;margin:auto;padding:22px}
+h1{font-size:clamp(28px,5vw,48px);margin-bottom:5px}
+.info{color:#b8c0d0;margin-bottom:20px}
+#screen{position:relative;background:#111827;border:1px solid #35415b;border-radius:13px;overflow:hidden}
+canvas{width:100%;display:block;aspect-ratio:16/9}
+#chapter{font-size:23px;font-weight:bold;margin-top:20px}
+#dialogue{background:#151d2c;padding:20px;border-radius:12px;margin-top:12px;min-height:110px}
+#korean{font-size:19px;color:#9fc9ff;margin-bottom:10px}
+#turkish{font-size:17px;line-height:1.5}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+button{border:0;border-radius:8px;padding:13px 19px;background:#e50914;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#27344b}
+#progress{height:7px;background:#27344b;border-radius:10px;margin-top:20px;overflow:hidden}
+#bar{height:100%;width:0;background:#e50914}
+#clock{margin-top:12px;color:#c5ccda}
+#status{color:#9ba8bc;margin-top:10px}
+footer{text-align:center;color:#68748b;padding:30px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">YDK ORIGINALS</div>
+<div>🇰🇷 SEUL DOSYASI</div>
+</header>
+
+<main>
+<h1>GİZLİ GÖREV: SEUL</h1>
+<div class="info">Kore ajan-macera filmi • Animasyon • Türkçe altyazı • 30 dakika hedef süre</div>
+
+<div id="screen">
+<canvas id="film" width="960" height="540"></canvas>
+</div>
+
+<div id="chapter">Film başlamaya hazır</div>
+
+<div id="dialogue">
+<div id="korean">임무가 시작된다.</div>
+<div id="turkish">Seul'de gizli bir görev başlıyor. Hazır olduğunda filmi başlat.</div>
+</div>
+
+<div class="controls">
+<button onclick="startFilm()">▶ Filmi Başlat</button>
+<button class="secondary" onclick="pauseFilm()">Ⅱ Duraklat</button>
+<button class="secondary" onclick="resumeFilm()">Devam Et</button>
+<button class="secondary" onclick="nextScene()">Sonraki Sahne ⏭</button>
+</div>
+
+<div id="progress"><div id="bar"></div></div>
+<div id="clock">00:00 / 30:00</div>
+<div id="status">Film hazır.</div>
+</main>
+
+<footer>YDK ORIGINALS © 2026 — Özgün film projesi</footer>
+
+<script>
+const scenes=[
+["GİZEMLİ MESAJ","어두운 밤이 시작됐다.","Seul'de yağmurlu bir gece. Genç ajan Min-jun, gizli bir mesaj alır.","Seul sokakları"],
+["GÖREV","새로운 임무를 받았다.","Merkezden gelen mesajda kayıp bir dosyanın bulunması istenir.","Gizli merkez"],
+["ESKİ İSTASYON","기차역에서 만나자.","Min-jun eski tren istasyonuna gider. Bir yabancı onu beklemektedir.","Tren istasyonu"],
+["GİZLİ ANAHTAR","이 열쇠가 중요해.","Yabancı, dosyaya ulaşmasını sağlayacak bir anahtar bırakır.","Dar sokak"],
+["TAKİP","누군가 우리를 보고 있어.","Ajan, kendisini izleyen gizemli bir kişiyi fark eder.","Seul caddeleri"],
+["KAYIP DOSYA","파일을 찾아야 해.","Dosyanın eski bir araştırma binasında saklandığı anlaşılır.","Araştırma binası"],
+["ŞİFRELİ KAPI","암호를 입력해.","Min-jun kapıdaki şifreyi çözmek için eski notları inceler.","Gizli laboratuvar"],
+["BEKLENMEYEN İPUCU","이건 함정일지도 몰라.","Bilgisayarda beklenmedik bir kayıt ortaya çıkar.","Kontrol odası"],
+["YENİ ORTAK","혼자서는 안 돼.","Hana isimli bir araştırmacı ona yardım etmeyi teklif eder.","Şehir merkezi"],
+["GECE YOLCULUĞU","시간이 얼마 남지 않았어.","İkili, dosyanın diğer parçasına ulaşmak için yola çıkar.","Gece treni"],
+["ESKİ FOTOĞRAF","사진 속 장소를 알아.","Bir fotoğraf, bütün gizemin eski bir binayla bağlantılı olduğunu gösterir.","Arşiv"],
+["SON İPUCU","이제 거의 다 왔어.","İpuçları bir araya gelir. Gerçek ortaya çıkmak üzeredir.","Çatı katı"],
+["GİZLİ ARŞİV","여기에 모든 기록이 있어.","Ajanlar arşivde kayıp dosyanın izini bulur.","Gizli arşiv"],
+["BÜYÜK SIR","진실을 알아냈어.","Dosyada Seul'ü ilgilendiren önemli bir araştırmanın kayıtları vardır.","Kontrol merkezi"],
+["SON YOLCULUK","마지막 장소로 가자.","Min-jun ve Hana son buluşma yerine doğru ilerler.","Seul köprüsü"],
+["GERÇEK","모든 것이 연결되어 있었어.","Gizemli mesajların kaynağı ortaya çıkar.","Şehir manzarası"],
+["GÖREV TAMAMLANDI","임무 완료.","Dosya güvenli yere teslim edilir. Görev başarıyla tamamlanmıştır.","Gün doğumu"],
+["YENİ MESAJ","새로운 임무가 도착했다.","Min-jun telefonuna bakar. Yeni bir görev mesajı gelmiştir.","Seul sabahı"]
+];
+
+const duration=1800;
+const sceneLength=duration/scenes.length;
+let elapsed=0,playing=false,last=0;
+let sceneIndex=0;
+const canvas=document.getElementById("film");
+const ctx=canvas.getContext("2d");
+
+function updateText(){
+sceneIndex=Math.min(scenes.length-1,Math.floor(elapsed/sceneLength));
+let s=scenes[sceneIndex];
+document.getElementById("chapter").textContent="BÖLÜM "+(sceneIndex+1)+" — "+s[0];
+document.getElementById("korean").textContent=s[1];
+document.getElementById("turkish").textContent=s[2];
+document.getElementById("status").textContent="Sahne: "+s[3];
+}
+
+function draw(){
+let t=elapsed;
+let s=scenes[sceneIndex];
+let w=960,h=540;
+let grad=ctx.createLinearGradient(0,0,0,h);
+grad.addColorStop(0,"#101b37");
+grad.addColorStop(1,"#25213a");
+ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+
+// Şehir silüeti
+for(let i=0;i<18;i++){
+let x=i*58;
+let bh=100+(i*47%190);
+ctx.fillStyle=i%2?"#18243a":"#111c30";
+ctx.fillRect(x,350-bh,48,bh+190);
+for(let y=370-bh;y<520;y+=24){
+for(let xx=x+9;xx<x+43;xx+=17){
+ctx.fillStyle=((i+xx+y)%3<1)?"#f3c66d":"#36425c";
+ctx.fillRect(xx,y,6,9);
+}
+}
+}
+
+// Ay
+ctx.fillStyle="#dce8ff";
+ctx.beginPath();ctx.arc(790,105,36,0,Math.PI*2);ctx.fill();
+
+// Neon tabela
+ctx.strokeStyle="#e34e80";ctx.lineWidth=3;
+ctx.strokeRect(660,200,140,45);
+ctx.fillStyle="#ffc2db";ctx.font="bold 17px Arial";
+ctx.fillText("SEOUL",695,229);
+
+// Yağmur
+ctx.strokeStyle="rgba(170,205,255,.36)";
+ctx.lineWidth=1;
+for(let i=0;i<110;i++){
+let x=(i*97+t*85)%960;
+let y=(i*61+t*180)%540;
+ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-9,y+19);ctx.stroke();
+}
+
+// Sokak
+ctx.fillStyle="#090e19";
+ctx.fillRect(0,440,960,100);
+
+// Ajan silüeti
+let ax=170+Math.sin(t/7)*18;
+ctx.fillStyle="#080d17";
+ctx.beginPath();ctx.arc(ax,330,27,0,Math.PI*2);ctx.fill();
+ctx.fillRect(ax-23,355,46,100);
+ctx.fillRect(ax-37,445,23,70);
+ctx.fillRect(ax+13,445,23,70);
+
+// Başlık
+ctx.fillStyle="rgba(0,0,0,.45)";
+ctx.fillRect(25,25,450,60);
+ctx.fillStyle="white";ctx.font="bold 26px Arial";
+ctx.fillText("YDK ORIGINALS",45,63);
+ctx.font="16px Arial";ctx.fillStyle="#b9cfff";
+ctx.fillText("GİZLİ GÖREV: SEUL",45,105);
+
+// Alt sahne adı
+ctx.fillStyle="white";ctx.font="bold 23px Arial";
+ctx.fillText(s[3],40,495);
+
+requestAnimationFrame(draw);
+}
+
+function formatTime(n){
+let m=Math.floor(n/60),s=Math.floor(n%60);
+return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+
+function tick(now){
+if(!playing)return;
+if(!last)last=now;
+let delta=(now-last)/1000;
+last=now;
+elapsed=Math.min(duration,elapsed+delta);
+sceneIndex=Math.min(scenes.length-1,Math.floor(elapsed/sceneLength));
+updateText();
+document.getElementById("bar").style.width=(elapsed/duration*100)+"%";
+document.getElementById("clock").textContent=formatTime(elapsed)+" / 30:00";
+if(elapsed>=duration){
+playing=false;
+document.getElementById("status").textContent="FİLM TAMAMLANDI — YDK ORIGINALS";
+return;
+}
+requestAnimationFrame(tick);
+}
+
+function startFilm(){
+elapsed=0;last=0;playing=true;
+updateText();
+document.getElementById("status").textContent="Film oynatılıyor...";
+requestAnimationFrame(tick);
+}
+function pauseFilm(){
+playing=false;last=0;
+document.getElementById("status").textContent="Film duraklatıldı.";
+}
+function resumeFilm(){
+if(elapsed>=duration)return;
+if(!playing){playing=true;last=0;requestAnimationFrame(tick);}
+}
+function nextScene(){
+elapsed=Math.min(duration,Math.floor(elapsed/sceneLength+1)*sceneLength);
+sceneIndex=Math.min(scenes.length-1,Math.floor(elapsed/sceneLength));
+updateText();
+document.getElementById("bar").style.width=(elapsed/duration*100)+"%";
+document.getElementById("clock").textContent=formatTime(elapsed)+" / 30:00";
+}
+updateText();
+draw();
+</script>
+</body>
+</html>
